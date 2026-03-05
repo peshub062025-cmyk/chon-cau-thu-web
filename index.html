@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Chọn Cầu Thủ</title>
+<style>
+body { font-family: Arial; text-align: center; }
+button { margin: 5px; padding: 8px 12px; cursor: pointer; }
+.player { font-weight: bold; margin: 10px; }
+.active { color: red; }
+select { padding: 5px; }
+</style>
+</head>
+<body>
+
+<h2>Hệ Thống Chọn Cầu Thủ</h2>
+
+<div id="setup">
+    <h3>Nhập 104 cầu thủ (ngăn cách bằng dấu phẩy)</h3>
+    <textarea id="playersInput" rows="4" cols="50"></textarea>
+
+    <h3>Nhập 4 người chơi (ngăn cách bằng dấu phẩy)</h3>
+    <input type="text" id="usersInput" size="50">
+
+    <br><br>
+    <button onclick="startGame()">Bắt đầu</button>
+</div>
+
+<div id="game" style="display:none;">
+    <h3>Chọn cầu thủ</h3>
+    <div id="turn"></div>
+    <select id="playerSelect"></select>
+    <br><br>
+    <button onclick="pickPlayer()">Chọn</button>
+
+    <h3>Kết quả</h3>
+    <div id="result"></div>
+</div>
+
+<script>
+let players = [];
+let users = [];
+let currentTurn = 0;
+let result = {};
+
+function startGame() {
+    players = document.getElementById("playersInput").value.split(",");
+    users = document.getElementById("usersInput").value.split(",");
+
+    players = players.map(p => p.trim());
+    users = users.map(u => u.trim());
+
+    if (users.length !== 4) {
+        alert("Phải nhập đúng 4 người chơi!");
+        return;
+    }
+
+    result = {};
+    users.forEach(u => result[u] = []);
+
+    document.getElementById("setup").style.display = "none";
+    document.getElementById("game").style.display = "block";
+
+    updateTurn();
+    updateDropdown();
+}
+
+function updateTurn() {
+    document.getElementById("turn").innerHTML =
+        "Lượt của: <span class='active'>" + users[currentTurn] + "</span>";
+}
+
+function updateDropdown() {
+    let select = document.getElementById("playerSelect");
+    select.innerHTML = "";
+    players.forEach(p => {
+        let option = document.createElement("option");
+        option.value = p;
+        option.text = p;
+        select.appendChild(option);
+    });
+}
+
+function pickPlayer() {
+    let selected = document.getElementById("playerSelect").value;
+    result[users[currentTurn]].push(selected);
+
+    players = players.filter(p => p !== selected);
+
+    currentTurn = (currentTurn + 1) % users.length;
+
+    updateTurn();
+    updateDropdown();
+    showResult();
+}
+
+function showResult() {
+    let html = "";
+    for (let user in result) {
+        html += "<div class='player'>" + user + ": " + result[user].join(", ") + "</div>";
+    }
+    document.getElementById("result").innerHTML = html;
+}
+</script>
+
+</body>
+</html>
